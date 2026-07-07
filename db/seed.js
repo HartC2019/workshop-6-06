@@ -6,5 +6,27 @@ await db.end();
 console.log("🌱 Database seeded.");
 
 async function seed() {
-  // TODO
+  const folders = ["Pictures", "Documents", "Music"];
+
+  for (const folderName of folders) {
+    const folderSql = `
+      INSERT INTO folders (name)
+      VALUES ($1)
+      RETURNING *;
+    `;
+
+    const {
+      rows: [folder],
+    } = await db.query(folderSql, [folderName]);
+
+    for (let i = 1; i <= 5; i++) {
+      await db.query(
+        `
+        INSERT INTO files (name, size, folder_id)
+        VALUES ($1, $2, $3);
+        `,
+        [`${folderName.toLowerCase()}-${i}.txt`, i * 100, folder.id],
+      );
+    }
+  }
 }
